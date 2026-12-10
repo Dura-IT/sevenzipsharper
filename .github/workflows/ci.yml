@@ -27,8 +27,8 @@ jobs:
           cache: true
           cache-dependency-path: '**/*.csproj'
 
-      - name: Install dotnet-sonarscanner
-        run: dotnet tool install --global dotnet-sonarscanner
+      - name: Restore tools
+        run: dotnet tool restore
 
       - name: Sonar begin
         # Forks get no SONAR_TOKEN, so the scanner would fail the job before the tests run
@@ -36,7 +36,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
-          dotnet sonarscanner begin
+          dotnet dotnet-sonarscanner begin
           /k:"Dura-IT_SevenZipSharper"
           /o:"durait"
           /d:sonar.token="$SONAR_TOKEN"
@@ -62,7 +62,7 @@ jobs:
         if: github.event.pull_request.head.repo.fork != true
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+        run: dotnet dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
   # Compiles the full solution and runs integration tests against the real
   # native 7-Zip library on each supported OS/RID. No Sonar wrap and no
